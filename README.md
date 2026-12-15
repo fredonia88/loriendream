@@ -66,7 +66,7 @@ cd loriendream
 First time:
 
 ```
-fly launch --no-deploy        # keep the existing fly.toml
+fly apps create loriendream --org personal
 fly secrets import < .env.prod
 fly certs add loriendream.com && fly certs add www.loriendream.com
 ```
@@ -78,6 +78,18 @@ fly deploy
 ```
 
 `fly deploy` runs `python manage.py migrate` before releasing. Machines stop when idle and start on the next request.
+
+Region `iad` (Ashburn, VA; near Neon `aws-us-east-2`).
+
+## DNS
+
+Registrar: AWS (Route 53 Domains). DNS: Cloudflare, records **DNS only** (grey cloud) so Fly terminates TLS:
+
+| Type | Name | Content |
+|---|---|---|
+| A | `@` | `66.241.124.22` |
+| AAAA | `@` | `2a09:8280:1::257:f18:0` |
+| CNAME | `www` | `loriendream.fly.dev` |
 
 ## Backup / restore
 

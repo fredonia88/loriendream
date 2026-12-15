@@ -1,6 +1,6 @@
 # Secrets: fly secrets import < .env.prod
 app = "loriendream"
-primary_region = "dfw"
+primary_region = "iad"
 
 [build]
   dockerfile = "docker/Dockerfile_django"
