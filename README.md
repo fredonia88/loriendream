@@ -1,82 +1,87 @@
 # Portfolio
 
-## How to run locally
+Django site hosted on [Fly.io](https://fly.io) with [Neon](https://neon.tech) Postgres. Locally, the same Docker image runs against a `postgres:17` container.
 
-Install:
+## Environments
 
- - VS Code
- - Python 3.14 (see deploy/user-data.sh in repository)
- - Git (see deploy/user-data.sh in repository)
- - Docker (see deploy/user-data.sh in repository)
- - Homebrew (for running locally)
- 
-Once you've installed the above, install the project. First create a python VE. With the VE activated, run: 
+| env | file | database |
+|---|---|---|
+| `dev` | `portfolio/_dev.env` | local `postgres:17` container |
+| `prod` | `portfolio/_prod.env` | Neon (`POSTGRES_SSLMODE=require`) |
 
-`pip install . -I --no-cache`
+Both files are gitignored. Each needs:
 
-Next you need to configure the local database. The project can run using sqlite, but postgres is preferred. To install postgres run: 
-
- - Install homebrew: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
- - Install postgres (will start on boot): `brew install postgresql@15`
- - Start postgres: `brew services start postgresql@15`
- - Check postgres is running: `brew services list`
- - Stop postgres: `brew services stop postgresql@15`
- - Start postgres shell: `psql postgres`
-
-Next, create a `_dev.env` file in portfolio/ to hold the secrets. You will need the following secrets to run the project: 
-
- - DJANGO_SECRET_KEY
- - DJANGO_DEBUG
- - DJANGO_EMAIL_HOST
- - DJANGO_EMAIL_PORT
- - DJANGO_EMAIL_USE_TLS
- - DJANGO_EMAIL_HOST_USER
- - DJANGO_EMAIL_HOST_PASSWORD
- - DJANGO_EMAIL_RECIPIENT
- - DJANGO_RECAPTCHA_PUBLIC_KEY
- - DJANGO_RECAPTCHA_PRIVATE_KEY
+ - DJANGO_SECRET_KEY, DJANGO_DEBUG
+ - DJANGO_EMAIL_HOST, DJANGO_EMAIL_PORT, DJANGO_EMAIL_USE_TLS, DJANGO_EMAIL_HOST_USER, DJANGO_EMAIL_HOST_PASSWORD, DJANGO_EMAIL_RECIPIENT
+ - DJANGO_RECAPTCHA_PUBLIC_KEY, DJANGO_RECAPTCHA_PRIVATE_KEY
  - BLS_REGISTRATION_KEY
- - POSTGRES_DB
- - POSTGRES_USER
- - POSTGRES_PASSWORD
- - POSTGRES_SERVER
- - POSTGRES_PORT
+ - POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD, POSTGRES_SERVER, POSTGRES_PORT
+ - POSTGRES_SSLMODE (`prod` only)
+ - Optional: DJANGO_ALLOWED_HOSTS, DJANGO_CSRF_TRUSTED_ORIGINS (comma-separated)
 
- DJANGO_DEBUG and POSTGRES vars should be configured with local creds when using dev.
+Load one into your shell with `source get_secrets.sh --env=dev|prod`.
 
-Next, add the secrets in the `_dev.env` file as env vars: 
- - `source get_secrets.sh --env=dev`
+## Run locally (docker)
 
-Lastly, run the ETL scripts: 
- - `python portfolio/scripts/cpi_index_by_year.py`
- - `python portfolio/scripts/median_income_by_age_constant_dollars.py`
+```
+source get_secrets.sh --env=dev
+docker compose up --build
+docker compose run --rm web python manage.py migrate
+docker compose run --rm web python scripts/cpi_index_by_year.py --write-db
+docker compose run --rm web python scripts/median_income_by_age_constant_dollars.py
+```
 
-With the database running and the secrets in place, you should be able to run the django project: 
+The site runs at http://localhost:8000.
 
- - `python manage.py makemigrations web`
- - `python manage.py migrate web`
- - `python manage.py runserver`
- 
- ## How to run locally in docker
- 
-With secrets in `_staging.env` configured, run:
- - `source get_secrets.sh --env=dev`
+## Run locally (no docker for Django)
 
-Then run the below to build the image and compose up: 
+```
+source venvs/portfolio/bin/activate
+pip install ".[etl]"
+source get_secrets.sh --env=dev
+docker compose up -d db
+cd portfolio && python manage.py migrate && python manage.py runserver
+```
 
- - `docker compose build --no-cache`
- - `docker compose up`
+## ETL (yearly)
 
-## How to deploy to AWS
+BLS data changes once a year. To update it:
 
-Comment out the mounted aws credentials in docker-compose.yml:
-- ~/.aws:/root/.aws:ro
+1. Download the CPI Excel file to `portfolio/data/r-cpi-u-rs-allitems.xlsx` (see `portfolio/scripts/cpi_index_by_year.py`).
+2. Run `--process-data`, which writes `portfolio/data/cpi_index_by_year.csv`. Commit both files.
+3. Run both scripts against each env:
 
-Run `bash deploy/deploy-django-secrets.sh --build=create` to parse the `_staging.env` file and add its contents to the AWS secret. This secret will be used in production.
+```
+source get_secrets.sh --env=prod   # or dev
+cd portfolio
+python scripts/cpi_index_by_year.py --write-db
+python scripts/median_income_by_age_constant_dollars.py
+```
 
-Pull down the secrets you just added to AWS and set as env vars: 
- - `source get_secrets.sh --env=prod`
+## Deploy (Fly.io)
 
-Run all the scripts in the deploy folder to create the S3 bucket, secrets for the git keys for the EC2 instance (add the secret values manually), the project's secrets (which you should've already done), the Route53 hosted zone for the domains and finally the script to deploy the project's stack (EC2, Load Balancer, Listeners, Security Groups, Target Group, SSL Certificates, etc).
+First time:
 
-Use this command to create a bash shell in a container: `docker exec -i -t <mycontainer> /bin/bash`
+```
+fly launch --no-deploy                     # pick an app name/region; keep the existing fly.toml
+fly secrets import < portfolio/_prod.env
+fly certs add loriendream.com && fly certs add www.loriendream.com
+```
+
+Every deploy:
+
+```
+fly deploy
+```
+
+`fly deploy` runs `python manage.py migrate` before releasing. Machines stop when idle and start on the next request.
+
+## Backup / restore
+
+```
+source get_secrets.sh --env=prod
+bash db/backup.sh                                # -> backups/portfolio_prod_<timestamp>.dump
+bash db/restore.sh backups/<file>.dump           # restores into the current env
+```
+
+Both scripts run `pg_dump`/`pg_restore` through a `postgres:17` container, so you don't need Postgres installed locally. To test a risky schema change, create a temporary Neon branch, point `POSTGRES_SERVER` at it, and delete the branch afterward.
