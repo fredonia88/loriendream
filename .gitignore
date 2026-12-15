@@ -21,4 +21,5 @@ jupyternotebooks/
 scripts/data/
 venvs
 notebooks
-files
+backups/
+portfolio/static/

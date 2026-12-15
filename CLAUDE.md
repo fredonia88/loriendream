@@ -1,5 +1,8 @@
 # Claude Instructions
 
+## Chat style
+ - Keep all messages to Fred succinct and terse
+
 ## Code Style
 - Keep all code additions and comments very terse
 - Prefer minimal, concise implementations

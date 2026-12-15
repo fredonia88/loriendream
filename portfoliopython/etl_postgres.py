@@ -10,9 +10,12 @@ class Postgres:
         password: str,
         server: str,
         port: int,
-        database: str
-    ):
+        database: str,
+        sslmode: str | None = None
+    ) -> None:
         self.uri = f'postgresql://{username}:{password}@{server}:{port}/{database}'
+        if sslmode:
+            self.uri += f'?sslmode={sslmode}'
 
     def query_to_df(self, query: str) -> pl.DataFrame:
         """Run a query against postgres db into a polars df.

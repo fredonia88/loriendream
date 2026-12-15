@@ -1,20 +1,23 @@
 FROM python:3.14-slim
 
+# "[etl]" for local ETL runs; empty for prod
+ARG EXTRAS=""
+
+ENV PYTHONUNBUFFERED=1
+
 WORKDIR /opt/django/
 
-COPY pyproject.toml .
-COPY ./portfolio/ ./portfolio/
+COPY pyproject.toml README.md ./
 COPY ./portfoliopython/ ./portfoliopython/
-COPY ./docker/entrypoint.sh .
+RUN pip install --no-cache-dir ".${EXTRAS}"
 
-RUN chmod +x /opt/django/portfolio/start.sh
-RUN chmod +x /opt/django/entrypoint.sh
+COPY ./portfolio/ ./portfolio/
 
-RUN python -m pip install . 
+WORKDIR /opt/django/portfolio/
+# placeholder secrets: settings must import at build time
+RUN DJANGO_SECRET_KEY=build-only DJANGO_RECAPTCHA_PUBLIC_KEY=build-only DJANGO_RECAPTCHA_PRIVATE_KEY=build-only \
+    python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
-WORKDIR /opt/django/
-CMD ["/opt/django/entrypoint.sh"]
-
-WORKDIR portfolio/
+CMD ["gunicorn", "portfolio.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2"]
