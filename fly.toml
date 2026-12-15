@@ -10,6 +10,7 @@ primary_region = "iad"
 
 [env]
   DJANGO_DEBUG = "False"
+  DJANGO_CANONICAL_HOST = "loriendream.com"
   POSTGRES_SSLMODE = "require"
 
 [http_service]

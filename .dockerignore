@@ -6,3 +6,5 @@ notebooks/
 .git/
 **/__pycache__/
 loriendream/static/
+infra/
+.github/
