@@ -15,8 +15,8 @@ import certifi
 import os
 from dotenv import load_dotenv
 
-if os.getenv('DJANGO_ENV') == 'dev':
-    load_dotenv()
+# local dev: repo-root .env; never overrides vars already set (Fly secrets, sourced .env.prod)
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent

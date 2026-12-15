@@ -1,0 +1,8 @@
+.env*
+venvs/
+node_modules/
+backups/
+notebooks/
+.git/
+**/__pycache__/
+portfolio/static/

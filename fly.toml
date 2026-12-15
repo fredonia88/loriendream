@@ -1,5 +1,5 @@
-# Secrets: fly secrets import < portfolio/_prod.env
-app = "portfolio"
+# Secrets: fly secrets import < .env.prod
+app = "loriendream"
 primary_region = "dfw"
 
 [build]

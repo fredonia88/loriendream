@@ -1,5 +1,9 @@
 from __future__ import annotations
 import polars as pl
+from dotenv import load_dotenv
+
+# repo-root .env (dev); never overrides vars already set (sourced .env.prod)
+load_dotenv()
 
 class Postgres:
     """Class to read and write from postgres db."""

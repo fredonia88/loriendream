@@ -16,6 +16,7 @@ jupyternotebooks/
 .ipynb_checkpoints/
 *.sqlite3
 *.env
+.env*
 .portfolio
 .nginx
 scripts/data/
@@ -23,3 +24,6 @@ venvs
 notebooks
 backups/
 portfolio/static/
+.neon
+node_modules/
+.env.local
