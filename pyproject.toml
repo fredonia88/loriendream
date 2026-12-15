@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 include = ["portfoliopython"]
 
 [project]
-name = "portfoliopython"
+name = "loriendream"
 version = "2026.1.0"
 dependencies = [
     "asgiref==3.11.0",
@@ -28,7 +28,7 @@ authors = [
 maintainers = [
   {name = "Frederick Jones", email = "fjport88@gmail.com"}
 ]
-description = "My portfolio!"
+description = "loriendream.com"
 readme = "README.md"
 license = {file = "LICENSE.txt"}
 

@@ -1,4 +1,6 @@
-# Local dev only. Prod runs on Fly.io (fly.toml) with Neon Postgres.
+# Local dev only (vars from .env). Prod runs on Fly.io (fly.toml) with Neon Postgres.
+name: loriendream
+
 services:
   web:
     build:
@@ -6,7 +8,7 @@ services:
       dockerfile: ./docker/Dockerfile_django
       args:
         EXTRAS: "[etl]"
-    container_name: webserver
+    container_name: loriendream_web
     ports:
       - "8000:8000"
     environment:
@@ -32,12 +34,12 @@ services:
         condition: service_healthy
 
   db:
-    image: postgres:17  # match Neon
-    container_name: db_postgres
+    image: postgres:18  # match Neon
+    container_name: loriendream_db
     ports:
       - "5432:5432"
     volumes:
-      - postgres17_data:/var/lib/postgresql/data
+      - postgres18_data:/var/lib/postgresql  # pg18 image stores data under /var/lib/postgresql/18
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -49,4 +51,4 @@ services:
       retries: 5
 
 volumes:
-  postgres17_data:
+  postgres18_data:
