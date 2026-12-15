@@ -27,3 +27,8 @@ loriendream/static/
 .neon
 node_modules/
 .env.local
+
+# tofu
+.terraform/
+*.tfstate
+*.tfstate.*

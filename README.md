@@ -71,17 +71,26 @@ fly secrets import < .env.prod
 fly certs add loriendream.com && fly certs add www.loriendream.com
 ```
 
-Every deploy:
+Every deploy: push to `main` (GitHub Action `.github/workflows/fly-deploy.yml`, secret `FLY_API_TOKEN`), or manually:
 
 ```
 fly deploy
 ```
+
+`*.fly.dev` redirects to `loriendream.com` (`DJANGO_CANONICAL_HOST` in `fly.toml`).
 
 `fly deploy` runs `python manage.py migrate` before releasing. Machines stop when idle and start on the next request.
 
 Region `iad` (Ashburn, VA; near Neon `aws-us-east-2`).
 
 ## DNS
+
+Managed with OpenTofu in `infra/cloudflare/`. Token (Zone:DNS:Edit + Zone:Zone:Read) in `infra/.env` (gitignored); state is local and gitignored.
+
+```
+cd infra/cloudflare
+(set -a; source ../.env; set +a; tofu plan)   # then tofu apply
+```
 
 Registrar: AWS (Route 53 Domains). DNS: Cloudflare, records **DNS only** (grey cloud) so Fly terminates TLS:
 
