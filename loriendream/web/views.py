@@ -50,12 +50,12 @@ class ContactView(View):
 
             return redirect('contact')
         
-        else:
-            if 'captcha' in submission.errors.as_data():
-                del submission.errors['captcha']
-                context = {'form': submission, 'captcha_error': True}
-                
-                return render(request, self.template_name, context)
+        context = {'title': 'Contact', 'form': submission}
+        if 'captcha' in submission.errors.as_data():
+            del submission.errors['captcha']
+            context['captcha_error'] = True
+
+        return render(request, self.template_name, context)
 
 class AboutView(View):
     template_name = 'about.html'

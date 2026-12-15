@@ -1,0 +1,51 @@
+# Tests on PRs and main; deploy to Fly on main after tests pass. Needs repo secret FLY_API_TOKEN.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ld
+          POSTGRES_PASSWORD: ld
+          POSTGRES_DB: ld
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U ld" --health-interval 5s --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci
+      DJANGO_RECAPTCHA_PUBLIC_KEY: ci
+      DJANGO_RECAPTCHA_PRIVATE_KEY: ci
+      POSTGRES_USER: ld
+      POSTGRES_PASSWORD: ld
+      POSTGRES_DB: ld
+      POSTGRES_SERVER: localhost
+      POSTGRES_PORT: 5432
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: pip install -e ".[etl,test]"
+      - run: pytest
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: fly-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: flyctl deploy --remote-only
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}

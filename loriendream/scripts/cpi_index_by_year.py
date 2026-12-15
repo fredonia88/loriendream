@@ -16,7 +16,6 @@ Usage:
 
 from ld.etl_postgres import Postgres
 import polars as pl
-import os
 import argparse
 from pathlib import Path
 
@@ -25,10 +24,8 @@ XLSX_PATH = DATA_DIR / 'r-cpi-u-rs-allitems.xlsx'
 CSV_PATH = DATA_DIR / 'cpi_index_by_year.csv'
 
 
-def process_data() -> pl.DataFrame:
-    """Read, process, and save CPI data to CSV."""
-
-    df = pl.read_excel(XLSX_PATH)
+def transform(df: pl.DataFrame) -> pl.DataFrame:
+    """Raw BLS sheet -> year, cpi_index_avg."""
 
     headers = df.row(4)
     df = df[5:]
@@ -50,8 +47,14 @@ def process_data() -> pl.DataFrame:
         .alias('cpi_index_avg')
     )
 
-    print(df)
+    return df
 
+
+def process_data() -> pl.DataFrame:
+    """Read Excel, transform, save CSV."""
+
+    df = transform(pl.read_excel(XLSX_PATH))
+    print(df)
     df.write_csv(CSV_PATH)
 
     return df
@@ -62,14 +65,7 @@ def write_to_db() -> None:
 
     df = pl.read_csv(CSV_PATH)
 
-    postgres = Postgres(
-        username=os.getenv('POSTGRES_USER'),
-        password=os.getenv('POSTGRES_PASSWORD'),
-        server=os.getenv('POSTGRES_SERVER'),
-        port=os.getenv('POSTGRES_PORT'),
-        database=os.getenv('POSTGRES_DB'),
-        sslmode=os.getenv('POSTGRES_SSLMODE')
-    )
+    postgres = Postgres.from_env()
     postgres.write_df(df, 'cpi_index_by_year')
 
 
