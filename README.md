@@ -39,8 +39,8 @@ The site runs at http://localhost:8000.
 ## Run locally (no docker for Django)
 
 ```
-python3.14 -m venv venvs/loriendream
-source venvs/loriendream/bin/activate
+python3.14 -m venv venvs/ld
+source venvs/ld/bin/activate
 pip install -e ".[etl]"
 docker compose up -d db
 cd loriendream && python manage.py migrate && python manage.py runserver
