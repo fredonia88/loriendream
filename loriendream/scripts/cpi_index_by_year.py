@@ -2,11 +2,11 @@
 Process CPI-U-RS data from manually downloaded BLS Excel file.
 
 BLS blocks automated requests, so file must be manually downloaded.
-Script reads the Excel file, writes CSV, and optionally writes to Postgres. Commit both files in portfolio/data/.
+Script reads the Excel file, writes CSV, and optionally writes to Postgres. Commit both files in loriendream/data/.
 
 Download from: https://www.bls.gov/cpi/research-series/r-cpi-u-rs-home.htm
 File: "Updated R-CPI-U-RS, All items, 1977-2024 (XLSX)"
-Save to: portfolio/data/r-cpi-u-rs-allitems.xlsx
+Save to: loriendream/data/r-cpi-u-rs-allitems.xlsx
 
 Usage:
   --process-data: Process Excel, write CSV
@@ -14,7 +14,7 @@ Usage:
 """
 
 
-from portfoliopython.etl_postgres import Postgres
+from ld.etl_postgres import Postgres
 import polars as pl
 import os
 import argparse
