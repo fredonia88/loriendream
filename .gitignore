@@ -23,7 +23,7 @@ scripts/data/
 venvs
 notebooks
 backups/
-portfolio/static/
+loriendream/static/
 .neon
 node_modules/
 .env.local

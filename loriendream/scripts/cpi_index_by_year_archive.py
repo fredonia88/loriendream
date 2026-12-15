@@ -1,4 +1,4 @@
-from portfoliopython.etl_postgres import Postgres
+from ld.etl_postgres import Postgres
 import requests
 from io import BytesIO
 import polars as pl

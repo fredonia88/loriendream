@@ -8,16 +8,16 @@ ENV PYTHONUNBUFFERED=1
 WORKDIR /opt/django/
 
 COPY pyproject.toml README.md ./
-COPY ./portfoliopython/ ./portfoliopython/
+COPY ./ld/ ./ld/
 RUN pip install --no-cache-dir ".${EXTRAS}"
 
-COPY ./portfolio/ ./portfolio/
+COPY ./loriendream/ ./loriendream/
 
-WORKDIR /opt/django/portfolio/
+WORKDIR /opt/django/loriendream/
 # placeholder secrets: settings must import at build time
 RUN DJANGO_SECRET_KEY=build-only DJANGO_RECAPTCHA_PUBLIC_KEY=build-only DJANGO_RECAPTCHA_PRIVATE_KEY=build-only \
     python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
-CMD ["gunicorn", "portfolio.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2"]
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2"]

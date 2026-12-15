@@ -43,19 +43,19 @@ python3.14 -m venv venvs/loriendream
 source venvs/loriendream/bin/activate
 pip install -e ".[etl]"
 docker compose up -d db
-cd portfolio && python manage.py migrate && python manage.py runserver
+cd loriendream && python manage.py migrate && python manage.py runserver
 ```
 
 ## ETL (yearly)
 
 BLS data changes once a year. To update it:
 
-1. Download the CPI Excel file to `portfolio/data/r-cpi-u-rs-allitems.xlsx` (see `portfolio/scripts/cpi_index_by_year.py`).
-2. Run `--process-data`, which writes `portfolio/data/cpi_index_by_year.csv`. Commit both files.
+1. Download the CPI Excel file to `loriendream/data/r-cpi-u-rs-allitems.xlsx` (see `loriendream/scripts/cpi_index_by_year.py`).
+2. Run `--process-data`, which writes `loriendream/data/cpi_index_by_year.csv`. Commit both files.
 3. Load prod:
 
 ```
-cd portfolio
+cd loriendream
 (set -a; source ../.env.prod; set +a
  python scripts/cpi_index_by_year.py --write-db
  python scripts/median_income_by_age_constant_dollars.py)
