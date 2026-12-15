@@ -8,3 +8,4 @@ notebooks/
 loriendream/static/
 infra/
 .github/
+tests/

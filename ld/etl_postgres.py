@@ -1,6 +1,8 @@
 from __future__ import annotations
+import os
 import polars as pl
 from dotenv import load_dotenv
+from sqlalchemy import create_engine
 
 # repo-root .env (dev); never overrides vars already set (sourced .env.prod)
 load_dotenv()
@@ -20,6 +22,19 @@ class Postgres:
         self.uri = f'postgresql://{username}:{password}@{server}:{port}/{database}'
         if sslmode:
             self.uri += f'?sslmode={sslmode}'
+
+    @classmethod
+    def from_env(cls) -> Postgres:
+        """Build from POSTGRES_* env vars."""
+
+        return cls(
+            username=os.getenv('POSTGRES_USER'),
+            password=os.getenv('POSTGRES_PASSWORD'),
+            server=os.getenv('POSTGRES_SERVER'),
+            port=os.getenv('POSTGRES_PORT'),
+            database=os.getenv('POSTGRES_DB'),
+            sslmode=os.getenv('POSTGRES_SSLMODE')
+        )
 
     def query_to_df(self, query: str) -> pl.DataFrame:
         """Run a query against postgres db into a polars df.
@@ -48,5 +63,9 @@ class Postgres:
             id_column = pl.Series('id', range(1, len(df) + 1))
             df.insert_column(0, id_column)
             
-        df.write_database(table_name=table_name, connection=self.uri, if_table_exists='replace')
+        engine = create_engine(self.uri)
+        try:
+            df.write_database(table_name=table_name, connection=engine, if_table_exists='replace')
+        finally:
+            engine.dispose()  # close pooled connections
         

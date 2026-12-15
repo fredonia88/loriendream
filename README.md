@@ -46,6 +46,16 @@ docker compose up -d db
 cd loriendream && python manage.py migrate && python manage.py runserver
 ```
 
+## Tests
+
+```
+pip install -e ".[etl,test]"
+docker compose up -d db   # integration tests use a test_ copy of the dev db
+pytest                    # or: pytest tests/unit
+```
+
+CI (`.github/workflows/ci.yml`) runs them on every PR and before each deploy.
+
 ## ETL (yearly)
 
 BLS data changes once a year. To update it:
@@ -71,7 +81,7 @@ fly secrets import < .env.prod
 fly certs add loriendream.com && fly certs add www.loriendream.com
 ```
 
-Every deploy: push to `main` (GitHub Action `.github/workflows/fly-deploy.yml`, secret `FLY_API_TOKEN`), or manually:
+Every deploy: push to `main` (GitHub Action `.github/workflows/ci.yml`: tests, then deploy; secret `FLY_API_TOKEN`), or manually:
 
 ```
 fly deploy
