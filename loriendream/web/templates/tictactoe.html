@@ -6,7 +6,6 @@
 {% endblock %}
 
 {% block content %}
-<body>
     <script src="{% static 'js/tictactoe.js' %}"></script>
     <script>
         var startUrl = "{% url 'tictactoe_board' %}";
@@ -53,6 +52,5 @@
             <div id="metrics"></div>
         </div>
     </div>
-</body>
 
 {% endblock %}

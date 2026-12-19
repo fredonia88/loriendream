@@ -1,70 +1,33 @@
 {% extends 'base.html' %}
-{% load static %}
 
-{% block title %}
-{{ title }}
-{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block content %}
-
-<div class="row fixed">
-  <div class="col-12">
-    <p>
-      This project is primarily developed using Python and Django. 
-      The application is hosted on an AWS EC2 micro instance and deployed using Docker, 
-      featuring containers for a web server, an Nginx proxy server, and a Postgres database. 
-      The complete technology stack is outlined below.
-      <br><br>
-      <div class="categories">
-        <div class="category">
-          <h4>AWS Services:</h4>
-          <ul>
-            <li>EC2</li>
-            <li>S3</li>
-            <li>IAM</li>
-            <li>Secrets Manager</li>
-            <li>Security Groups</li>
-            <li>Application Load Balancer</li>
-            <li>Route53</li>
-            <li>Target Groups</li>
-            <li>HTTP / HTTPS Listeners</li>
-            <li>Cloudformation</li>
-            <li>Certificate Manager</li>
-          </ul>
-        </div>
-        <div class="category">
-          <h4>Backend:</h4>
-          <ul>
-            <li>Python</li>
-            <li>Polars</li>
-            <li>Django</li>
-            <li>Docker</li>
-            <li>Nginx</li>
-            <li>Postgres</li>
-            <li>Bash</li>
-          </ul>
-        </div>
-        <div class="category">
-          <h4>Frontend:</h4>
-          <ul>
-            <li>JavaScript</li>
-            <li>Html</li>
-            <li>CSS</li>
-          </ul>
-        </div>
-        <div class="category">
-          <h4>Concepts, etc:</h4>
-          <ul>
-            <li>ETL</li>
-            <li>APIs</li>
-            <li>Cloud computing and networking</li>
-            <li>Custom Python package</li>
-            <li>Minimax algorithm</li>
-            <li>Containerization</li>
-            <li>Git</li>
-          </ul>
-        </div>
-      <div>
-    </p>
-
+<article class="prose">
+  <h2>About me</h2>
+  <p>
+    Hey! I'm Fred, a data platform engineer with experience working in the SaaS, Fintech, Music and Cybersecurity industries.
+  </p>
+  <p>
+    I enjoy working with messy, complex data, and I like building end-to-end systems that process it at scale.
+  </p>
+  <p>
+    I currently work as a Staff Data Engineer at TrendAI on the Data Platform team.
+  </p>
+  <p>
+    I reside in Austin, TX with my wife and two daughters. I'm an avid guitarist -- 
+    you can hear the noises I like to make with <a href="https://www.instagram.com/3plus1_music/">3plus1</a> and <a href="https://www.instagram.com/groovethink/">Groove Think</a>.
+  </p>
+  <h2>About Lorien Dream</h2>
+  <p>
+    This small Django app runs on Fly.io with Neon Postgres,
+    Cloudflare DNS managed in OpenTofu, and GitHub Actions:
+  </p>
+  <dl class="stack">
+    <dt>App</dt><dd>Python, Django, JavaScript, Chart.js</dd>
+    <dt>Data</dt><dd>Postgres (Neon), Polars, BLS API ETL, Minimax Algorithm</dd>
+    <dt>Infra</dt><dd>Fly.io, Docker, Cloudflare, OpenTofu</dd>
+    <dt>CI/CD</dt><dd>GitHub Actions, pytest</dd>
+  </dl>
+</article>
 {% endblock %}
