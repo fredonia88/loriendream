@@ -1,15 +1,32 @@
 {% extends 'base.html' %}
-{% load static %}
 
 {% block content %}
+<section class="hero">
+  <p class="eyebrow">Staff Data Engineer &middot; Austin, TX</p>
+  <h1>Frederick Jones</h1>
+  <!-- <p class="lead">
+    Welcome to my portfolio.
+    You can learn about me, my projects and get in touch via the contact page.
+  </p> -->
+  <div class="hero-links">
+    <a class="btn btn-accent" href="{% url 'about' %}">About me</a>
+    <a class="btn btn-accent" href="{% url 'contact' %}">Get in touch</a>
+  </div>
+</section>
 
-<div class="row fixed">
-    <div class="col-12">
-        <p>
-            Hey! I'm Frederick Jones, Senior Data Engineer based out of Austin, TX. 
-            Read about my site, check out my projects and feel free to get in touch via the contact page.
-        </p>
-    </div>
-</div>
-
+<section>
+  <h2 class="section-title">Projects</h2>
+  <div class="cards">
+    <a class="card-link" href="{% url 'bls' %}">
+      <h3>American Age-Wealth Dilemma</h3>
+      <p>How real median income has grown by age group since 1979, from BLS data.</p>
+      <span class="tags">Python &middot; Polars &middot; Postgres &middot; Chart.js</span>
+    </a>
+    <a class="card-link" href="{% url 'tictactoe' %}">
+      <h3>Tic Tac Toe</h3>
+      <p>Play against a minimax engine with alpha-beta pruning. Results feed live stats.</p>
+      <span class="tags">Django &middot; JavaScript &middot; Minimax</span>
+    </a>
+  </div>
+</section>
 {% endblock %}

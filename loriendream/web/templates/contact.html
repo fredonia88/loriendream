@@ -6,9 +6,8 @@
 {% endblock %}
 
 {% block content %}
-<body>
   <script src="{% static 'js/contact.js' %}"></script>
-  <div id="contact-form" style="margin-left: 40px; margin-right: 40px; text-align: left;">
+  <div id="contact-form">
     <form class="input" method="post" action="{% url 'contact' %}">
       {% csrf_token %}
 
@@ -20,12 +19,12 @@
         {% endif %}
       </div>
 
-      <button class="btn-small" sytle="">Submit</button>
+      <button class="btn-small">Submit</button>
 
       <div id="message-container">
         {% if messages %}
           {% for message in messages %}
-            <span class="alert" role="alert" style="font-style: italic; margin-left: -20px;">
+            <span class="alert" role="alert">
               {{ message }}
             </span>
           {% endfor %}
@@ -33,6 +32,5 @@
       </div>
     </form>
   </div>
-</body>
 
 {% endblock %}

@@ -17,15 +17,15 @@ fetch('/bls/chart-data')
                     title: {
                         display: true, 
                         text: 'Median Income by Demographic Age',
-                        color: '#008000',
-                        font: {size: 24, family: 'Fira Code'}
+                        color: '#22262a',
+                        font: {size: 18, family: 'Inter'}
                     },
                     legend: {
                         display: true,
                         position: 'top',
                         labels: {
-                            font: {size: 14, family: 'Fira Code', style: 'italic'},
-                            color: '#008000',
+                            font: {size: 13, family: 'Inter'},
+                            color: '#22262a',
                             boxWidth: 20,
                             boxHeight: 10,
                             padding: 20,
@@ -57,20 +57,20 @@ fetch('/bls/chart-data')
                     x: {
                         type: 'category',
                         grid: {
-                            color: 'rgba(200, 200, 200, 0.8)', 
+                            color: '#e3dfd6', 
                             lineWidth: 0.5,
                         },
                         position: 'bottom', 
                         title: {
                             display: true, 
                             text: 'Year',
-                            color: '#008000',
-                            font: {size: 20, family: 'Fira Code'}, 
+                            color: '#22262a',
+                            font: {size: 15, family: 'Inter'}, 
                             padding: {top: 15} 
                         },
                         ticks: {
-                            color: '#008000', 
-                            font: {size: 16, family: 'Fira Code'},
+                            color: '#22262a', 
+                            font: {size: 13, family: 'Inter'},
                             padding: 10
                         }
                     },
@@ -78,17 +78,17 @@ fetch('/bls/chart-data')
                         title: {
                             display: true, 
                             text: 'Median Income',
-                            color: '#008000',
-                            font: {size: 20, family: 'Fira Code'},
+                            color: '#22262a',
+                            font: {size: 15, family: 'Inter'},
                             padding: {bottom: 15}
                         },
                         grid: {
-                            color: 'rgba(200, 200, 200, 0.8)',
+                            color: '#e3dfd6',
                             lineWidth: 0.5,
                         },
                         ticks: {
-                            color: '#008000',
-                            font: {size: 16, family: 'Fira Code'}, 
+                            color: '#22262a',
+                            font: {size: 13, family: 'Inter'}, 
                             padding: 10,
                             callback: function(value, index, values) {
                                 return '$' + value.toLocaleString();
