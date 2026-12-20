@@ -229,3 +229,31 @@ table.center { border-collapse: collapse; margin: 0 auto; }
 #message-container { transition: opacity 1s ease-in-out; display: inline-block; vertical-align: middle; margin-left: 8px; }
 
 #captcha-error-container { color: #a94442; height: 32px; font-size: 15px; }
+
+/* ----- Blog ----- */
+
+.muted { color: var(--muted); }
+
+.post-item {
+    display: block;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+}
+
+.post-item time, .post time { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.post-item h3 { font-size: 1.15rem; margin: 4px 0; }
+.post-item p { color: var(--muted); margin: 0; font-style: italic; }
+.post-item:hover h3 { color: var(--accent); }
+
+.post .summary { font-style: italic; color: var(--muted); font-size: 1.1rem; }
+.post .back { display: inline-block; font-size: 14px; margin-bottom: 16px; text-decoration: none; }
+.post time { display: block; margin-bottom: 24px; }
+.post img { max-width: 100%; border-radius: 8px; }
+.post blockquote { border-left: 3px solid var(--line); padding-left: 16px; color: var(--muted); }
+.post code { font-family: var(--mono); font-size: 0.9em; color: var(--ink); background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+.post pre { background: #1f2328; color: #e6e6e6; padding: 16px; border-radius: 8px; overflow-x: auto; }
+.post pre code { background: none; color: inherit; padding: 0; }
+.post table { border-collapse: collapse; margin-bottom: 1rem; }
+.post th, .post td { border: 1px solid var(--line); padding: 6px 12px; }
+

@@ -6,11 +6,12 @@ from .models import (
 )
 from .forms import ContactForm
 from .tic_tac_toe import TicTacToe, MoveIsTaken
+from .blog import load_posts, get_post
 from django.views import View
 from django.shortcuts import render, redirect
 from django.core.mail import send_mail
 from django.conf import settings
-from django.http import JsonResponse
+from django.http import JsonResponse, Http404, HttpRequest, HttpResponse
 from django.contrib import messages
 
 class HomeView(View):
@@ -66,6 +67,23 @@ class AboutView(View):
         }
 
         return render(request, self.template_name, context)
+
+class BlogView(View):
+    template_name = 'blog.html'
+
+    def get(self, request: HttpRequest) -> HttpResponse:
+
+        return render(request, self.template_name, {'title': 'Blog', 'posts': load_posts()})
+
+class BlogPostView(View):
+    template_name = 'blog_post.html'
+
+    def get(self, request: HttpRequest, slug: str) -> HttpResponse:
+        post = get_post(slug)
+        if not post:
+            raise Http404
+
+        return render(request, self.template_name, {'title': post.title, 'post': post})
 
 class ErcotView(View):
     template_name = 'ercot.html'
