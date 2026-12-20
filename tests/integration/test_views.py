@@ -1,22 +1,32 @@
 import json
+from datetime import date
 from unittest.mock import patch
 
 import pytest
 from django.core import mail
 from django.test import Client
 from pytest_django.fixtures import Settings
+from web.blog import Post
 from web.models import MedianIncomeByAgeConstantDollars, MedianIncomePercentChangeByAgeConstantDollars, TicTacToeResult
 
 pytestmark = pytest.mark.django_db
 
 
-@pytest.mark.parametrize('path', ['/', '/about', '/contact', '/bls/', '/tictactoe/'])
+@pytest.mark.parametrize('path', ['/', '/about', '/contact', '/bls/', '/tictactoe/', '/blog/'])
 def test_pages(client: Client, path: str) -> None:
     assert client.get(path).status_code == 200
 
 
 def test_404(client: Client) -> None:
     assert client.get('/nope').status_code == 404
+
+
+def test_blog_post(client: Client) -> None:
+    post = Post('hello', 'Hello', date(2026, 1, 1), '', '<p>hi</p>')
+    with patch('web.views.load_posts', return_value=(post,)), patch('web.views.get_post', side_effect=lambda s: post if s == 'hello' else None):
+        assert 'Hello' in client.get('/blog/').content.decode()
+        assert client.get('/blog/hello/').status_code == 200
+        assert client.get('/blog/nope/').status_code == 404
 
 
 def test_bls_endpoints(client: Client) -> None:

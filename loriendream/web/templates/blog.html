@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="prose">
+  {% for post in posts %}
+    <a class="post-item" href="{% url 'blog_post' post.slug %}">
+      <time datetime="{{ post.date|date:'Y-m-d' }}">{{ post.date|date:'M j, Y' }}</time>
+      <h3>{{ post.title }}</h3>
+      {% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
+    </a>
+  {% empty %}
+    <p class="muted">No posts yet. Check back soon.</p>
+  {% endfor %}
+</section>
+{% endblock %}

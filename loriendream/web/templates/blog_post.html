@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<article class="prose post">
+  <a class="back" href="{% url 'blog' %}">&larr; All posts</a>
+  <h1>{{ post.title }}</h1>
+  {% if post.summary %}<p class="summary">{{ post.summary }}</p>{% endif %}
+  <time class="eyebrow" datetime="{{ post.date|date:'Y-m-d' }}">{{ post.date|date:'M j, Y' }}</time>
+  {{ post.html|safe }}
+</article>
+{% endblock %}
