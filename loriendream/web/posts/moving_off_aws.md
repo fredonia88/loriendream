@@ -2,7 +2,7 @@
 title: Moving Lorien Dream off AWS
 date: 2026-12-20
 summary: How to host your project for about $1 a month on modern infra you control.
-draft: false
+draft: true
 ---
 I have used AWS heavily since 2020 (Bazaarvoice, Distrokid and TrendAI). I've earned their Solutions Architect Associate cert. I've even gone so far as to host my portfolio using their services. It's a great way to learn how to safely deploy a public application end-to-end, but if you're looking to host an app long-term, there are better options.
 
