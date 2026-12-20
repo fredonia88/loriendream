@@ -2,7 +2,7 @@
 title: Moving Lorien Dream off AWS
 date: 2026-12-20
 summary: How to host your project for about $1 a month on modern infra you control.
-draft: false        # optional; hides the post
+draft: false
 ---
 I have used AWS heavily since 2020 (Bazaarvoice, Distrokid and TrendAI). I've earned their Solutions Architect Associate cert. I've even gone so far as to host my portfolio using their services. It's a great way to learn how to safely deploy a public application end-to-end, but if you're looking to host an app long-term, there are better options.
 
@@ -63,7 +63,7 @@ fly secrets · fly.toml + OpenTofu · GitHub Actions deploys on merge
 The migration was essentially:
 
  - Drop the Nginx container and serve static files with WhiteNoise middleware
- - Remove the Cloudformation templates and incorporate a fly.toml file
+ - Remove the CloudFormation templates and incorporate a fly.toml file
  - Add fly secrets from a .env file
  - Run the ETL to populate the database
  - Cut over the DNS to Cloudflare
