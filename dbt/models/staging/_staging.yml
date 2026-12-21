@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: stg_bls__weekly_earnings
+    columns:
+      - name: age_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['16 to 24', '25 to 34', '35 to 44', '45 to 54', '55 to 64', '65+']
+      - name: age_min
+        data_tests: [not_null]
+  - name: stg_cpi__index_by_year
+    columns:
+      - name: year
+        data_tests: [unique, not_null]

@@ -3,7 +3,7 @@ import pytest
 from polars.testing import assert_frame_equal
 from ld.etl_postgres import Postgres
 from scripts import cpi_index_by_year as cpi
-from scripts import median_income_by_age_constant_dollars as median
+from scripts import bls_weekly_earnings as bls
 
 
 def test_postgres_uri() -> None:
@@ -31,26 +31,12 @@ def test_cpi_transform_drops_footnotes_and_rebases_1977() -> None:
 
 
 def test_year_windows() -> None:
-    assert median.year_windows(1979, 2025) == [(1979, 1998), (1999, 2018), (2019, 2025)]
+    assert bls.year_windows(1979, 2025) == [(1979, 1998), (1999, 2018), (2019, 2025)]
 
 
 def test_parse_series() -> None:
-    series = [{'catalog': {'demographic_age': '16 to 24 years'},
+    series = [{'seriesID': 'LEU0252886300', 'catalog': {'demographic_age': '16 to 24 years'},
                'data': [{'year': '2024', 'period': 'Q05', 'value': '700', 'footnotes': [{}]},
                         {'year': '2024', 'period': 'Q01', 'value': '690', 'footnotes': [{}]}]}]
-    df = median.parse_series(series)[0]
-    assert df.to_dicts() == [{'demographic_age': '16 to 24 years', 'year': '2024', 'period': 'Q05', 'value': '700'}]
-
-
-def test_to_constant_dollars() -> None:
-    weekly = pl.DataFrame({'year': [2000, 2025], 'demographic_age': ['a', 'a'], 'value': [100.0, 200.0]})
-    cpi_df = pl.DataFrame({'year': [2000, 2025], 'cpi_index_avg': [200.0, 400.0]})
-    df = median.to_constant_dollars(weekly, cpi_df, 2025)
-    assert df['yearly_value_constant_dollars'].to_list() == [100 * 2 * 52, 200 * 52]
-
-
-def test_percent_change() -> None:
-    df = pl.DataFrame({'year': [1979, 2025, 1979, 2025], 'demographic_age': ['a', 'a', 'b', 'b'],
-                       'yearly_value_constant_dollars': [100.0, 150.0, 100.0, 90.0]})
-    out = median.percent_change(df, 1979, 2025).sort('demographic_age')
-    assert out['percent_change_in_income'].to_list() == [50.0, -10.0]
+    df = bls.parse_series(series)[0]
+    assert df.to_dicts() == [{'series_id': 'LEU0252886300', 'demographic_age': '16 to 24 years', 'year': 2024, 'weekly_earnings': 700.0}]

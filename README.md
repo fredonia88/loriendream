@@ -31,7 +31,8 @@ Both files live at the repo root and are gitignored. Each needs:
 docker compose up --build
 docker compose exec web python manage.py migrate
 docker compose exec web python scripts/cpi_index_by_year.py --write-db
-docker compose exec web python scripts/median_income_by_age_constant_dollars.py
+docker compose exec web python scripts/bls_weekly_earnings.py
+(cd dbt && set -a && source ../.env && set +a && dbt build)   # needs the [dbt] extra in your venv
 ```
 
 The site runs at http://localhost:8000.
@@ -62,14 +63,24 @@ BLS data changes once a year. To update it:
 
 1. Download the CPI Excel file to `loriendream/data/r-cpi-u-rs-allitems.xlsx` (see `loriendream/scripts/cpi_index_by_year.py`).
 2. Run `--process-data`, which writes `loriendream/data/cpi_index_by_year.csv`. Commit both files.
-3. Load prod:
+3. Load raw data into prod, then transform it with dbt:
 
 ```
-cd loriendream
-(set -a; source ../.env.prod; set +a
- python scripts/cpi_index_by_year.py --write-db
- python scripts/median_income_by_age_constant_dollars.py)
+(set -a; source .env.prod; set +a
+ cd loriendream && python scripts/cpi_index_by_year.py --write-db && python scripts/bls_weekly_earnings.py
+ cd ../dbt && dbt build)
 ```
+
+### Pipeline
+
+Python loads raw tables (`raw_cpi_index_by_year`, `raw_bls_weekly_earnings`, nominal $). dbt (`dbt/`, dbt Core v1, `pip install -e ".[dbt]"`) builds `staging.*` views and the `public` marts Django reads:
+
+| Mart | Served by |
+|---|---|
+| `median_earnings_by_age` | `/bls/chart-data` |
+| `median_earnings_by_birth_cohort` | `/bls/cohort-data` |
+
+`dbt/profiles.yml` reads the same `POSTGRES_*` vars as Django. CI runs a raw → dbt → view test.
 
 ## Deploy (Fly.io)
 

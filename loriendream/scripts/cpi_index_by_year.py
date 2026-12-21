@@ -66,7 +66,7 @@ def write_to_db() -> None:
     df = pl.read_csv(CSV_PATH)
 
     postgres = Postgres.from_env()
-    postgres.write_df(df, 'cpi_index_by_year')
+    postgres.write_df(df, 'raw_cpi_index_by_year')
 
 
 def main() -> None:

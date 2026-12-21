@@ -5,23 +5,32 @@ class TicTacToeResult(models.Model):
     winner = models.CharField(max_length=3)
     created_at = models.DateTimeField(auto_now_add=True)
 
-class MedianIncomeByAgeConstantDollars(models.Model):
-    id = models.AutoField(primary_key=True)
-    year = models.BigIntegerField(blank=True, null=True)
-    demographic_age = models.TextField(blank=True, null=True)
-    yearly_value_constant_dollars = models.FloatField(blank=True, null=True)
+class MedianEarningsByAge(models.Model):
+    """dbt mart: dbt/models/marts/median_earnings_by_age.sql"""
+
+    id = models.BigIntegerField(primary_key=True)
+    year = models.IntegerField()
+    age_group = models.TextField()
+    age_min = models.IntegerField()
+    age_max = models.IntegerField(null=True)
+    yearly_earnings_constant_dollars = models.FloatField()
+    constant_dollars_year = models.IntegerField()
 
     class Meta:
         managed = False
-        db_table = 'median_income_by_age_constant_dollars'
+        db_table = 'median_earnings_by_age'
 
-class MedianIncomePercentChangeByAgeConstantDollars(models.Model):
-    id = models.AutoField(primary_key=True)
-    demographic_age = models.TextField(blank=True, null=True)
-    starting_value_constant_dollars = models.FloatField(blank=True, null=True)
-    ending_value_constant_dollars = models.FloatField(blank=True, null=True)
-    percent_change_in_income = models.FloatField(blank=True, null=True)
+class MedianEarningsByBirthCohort(models.Model):
+    """dbt mart: dbt/models/marts/median_earnings_by_birth_cohort.sql"""
+
+    id = models.BigIntegerField(primary_key=True)
+    birth_decade = models.IntegerField()
+    age_group = models.TextField()
+    age_min = models.IntegerField()
+    year = models.IntegerField()
+    yearly_earnings_constant_dollars = models.FloatField()
+    constant_dollars_year = models.IntegerField()
 
     class Meta:
         managed = False
-        db_table = 'median_income_percent_change_by_age_constant_dollars'
+        db_table = 'median_earnings_by_birth_cohort'

@@ -1,11 +1,16 @@
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
 import polars as pl
 import pytest
 from django.db import connection
 from django.test import Client
 from ld.etl_postgres import Postgres
-from scripts import median_income_by_age_constant_dollars as median
 
 pytestmark = pytest.mark.django_db(transaction=True)
+DBT_DIR = Path(__file__).resolve().parents[2] / 'dbt'
 
 
 def _test_db() -> Postgres:
@@ -16,21 +21,41 @@ def _test_db() -> Postgres:
 def test_write_read_roundtrip() -> None:
     pg = _test_db()
     df = pl.DataFrame({'year': [1977, 1978], 'cpi_index_avg': [100.0, 104.4]})
-    pg.write_df(df, 'cpi_index_by_year')
-    assert pg.query_to_df('select * from cpi_index_by_year order by year').equals(df)
+    pg.write_df(df, 'raw_cpi_index_by_year')
+    assert pg.query_to_df('select * from raw_cpi_index_by_year order by year').equals(df)
 
 
-def test_etl_output_served_by_bls_view(client: Client) -> None:
-    """Transforms -> write_df -> Django view, end to end (no BLS API call)."""
+@pytest.mark.skipif(not shutil.which('dbt'), reason='dbt not installed')
+def test_raw_to_dbt_to_views(client: Client) -> None:
+    """Raw ETL tables -> dbt build -> Django endpoints, end to end (no BLS API call)."""
 
-    weekly = pl.DataFrame({'year': [1979, 2025], 'demographic_age': ['16 to 24 years'] * 2, 'value': [500.0, 700.0]})
-    cpi_df = pl.DataFrame({'year': [1979, 2025], 'cpi_index_avg': [200.0, 400.0]})
-    final = median.to_constant_dollars(weekly, cpi_df, 2025)
-
+    ages = ['16 to 24 years', '25 to 34 years', '65 years and over']
+    years = [1984, 1994, 2004]
     pg = _test_db()
-    pg.write_df(final, 'median_income_by_age_constant_dollars', add_id_column=True)
-    pg.write_df(median.percent_change(final, 1979, 2025), 'median_income_percent_change_by_age_constant_dollars', add_id_column=True)
+    pg.write_df(pl.DataFrame({
+        'series_id': [f's{a}' for a in range(3) for _ in years],
+        'demographic_age': [a for a in ages for _ in years],
+        'year': years * 3,
+        'weekly_earnings': [100.0, 200.0, 400.0] * 3,
+    }), 'raw_bls_weekly_earnings')
+    pg.write_df(pl.DataFrame({'year': years, 'cpi_index_avg': [100.0, 200.0, 400.0]}), 'raw_cpi_index_by_year')
 
+    s = connection.settings_dict
+    env = {**os.environ, 'POSTGRES_SERVER': s['HOST'], 'POSTGRES_PORT': str(s['PORT']), 'POSTGRES_USER': s['USER'],
+           'POSTGRES_PASSWORD': s['PASSWORD'], 'POSTGRES_DB': s['NAME'], 'POSTGRES_SSLMODE': s['OPTIONS'].get('sslmode') or 'prefer'}
+    run = subprocess.run(['dbt', 'build', '--quiet'], cwd=DBT_DIR, env=env, capture_output=True, text=True)
+    assert run.returncode == 0, run.stdout + run.stderr
+
+    # every year is worth 400/cpi * weekly * 52 = 400 * 52 in 2004 dollars
     chart = client.get('/bls/chart-data').json()
-    assert [p['y'] for p in chart[0]['data']] == [500 * 2 * 52, 700 * 52]
-    assert client.get('/bls/median-income-percent-change').json()[0]['percent_change_in_income'] == -30.0
+    assert [d['label'] for d in chart] == ['16 to 24', '25 to 34', '65+']
+    assert {p['y'] for p in chart[0]['data']} == {400 * 52}
+
+    # born 1960s: 16-24 in 1984, 25-34 in 1994; born 1970s: 16-24 in 1994, 25-34 in 2004
+    cohorts = client.get('/bls/cohort-data').json()
+    assert cohorts['labels'] == ['16 to 24', '25 to 34']
+    assert [d['label'] for d in cohorts['datasets']] == ['Born 1960s', 'Born 1970s']
+    assert [p['year'] for p in cohorts['datasets'][0]['data']] == [1984, 1994]
+
+    with connection.cursor() as c:
+        c.execute('truncate median_earnings_by_age, median_earnings_by_birth_cohort')

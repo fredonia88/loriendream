@@ -1,8 +1,8 @@
 import json
 from .models import (
     TicTacToeResult,
-    MedianIncomeByAgeConstantDollars,
-    MedianIncomePercentChangeByAgeConstantDollars
+    MedianEarningsByAge,
+    MedianEarningsByBirthCohort
 )
 from .forms import ContactForm
 from .tic_tac_toe import TicTacToe, MoveIsTaken
@@ -95,52 +95,55 @@ class ErcotView(View):
 
         return render(request, self.template_name, context)
 
+def cohort_pivot() -> tuple[list[str], list[tuple[int, list[tuple[float, int] | None]]]]:
+    """Birth decade x age group -> (earnings, year), for the table view."""
+
+    rows = MedianEarningsByBirthCohort.objects.order_by('birth_decade', 'age_min').values()
+    groups = [g for _, g in sorted({(r['age_min'], r['age_group']) for r in rows})]
+    cells = {}
+    for r in rows:
+        cells.setdefault(r['birth_decade'], {})[r['age_group']] = (r['yearly_earnings_constant_dollars'], r['year'])
+
+    return groups, [(d, [c.get(g) for g in groups]) for d, c in cells.items()]
+
+
 class BlsView(View):
     template_name = 'bls.html'
-    model = MedianIncomePercentChangeByAgeConstantDollars
 
-    def get(self, request):
+    def get(self, request: HttpRequest) -> HttpResponse:
+        groups, rows = cohort_pivot()
 
-        data = self.model.objects.values('demographic_age', 'starting_value_constant_dollars', 'ending_value_constant_dollars', 'percent_change_in_income')
-        data = [entry for entry in data]
-
-        context = {
-            'title': 'Bls',
-            'data': data
-        }
-
-        return render(request, self.template_name, context)
+        return render(request, self.template_name, {'title': 'Bls', 'cohort_groups': groups, 'cohort_rows': rows})
 
 
 class BlsChartView(View):
-    template_name = 'bls.html'
-    model = MedianIncomeByAgeConstantDollars
+    model = MedianEarningsByAge
 
-    def get(self, request):
+    def get(self, request: HttpRequest) -> JsonResponse:
 
         datasets = {}
-        data = self.model.objects.values('year', 'demographic_age', 'yearly_value_constant_dollars')
-        for entry in data:
-            year = str(entry['year'])
-            age = entry['demographic_age'].replace(' years', '') # annoying bug -- chart.js can't handle length of label values
-            income = entry['yearly_value_constant_dollars']
-
-            if age not in datasets:
-                datasets[age] = {'label': age, 'data': [], 'borderColor': '', 'fill': False, 'tension': 0.1}
-            datasets[age]['data'].append({'x': year, 'y': income})
+        rows = self.model.objects.order_by('age_min', 'year').values('year', 'age_group', 'yearly_earnings_constant_dollars')
+        for r in rows:
+            ds = datasets.setdefault(r['age_group'], {'label': r['age_group'], 'data': [], 'fill': False, 'tension': 0.1})
+            ds['data'].append({'x': str(r['year']), 'y': r['yearly_earnings_constant_dollars']})
 
         return JsonResponse(list(datasets.values()), safe=False)
 
-class BlsPercentChangeChartView(View):
-    template_name = 'bls.html'
-    model = MedianIncomePercentChangeByAgeConstantDollars
 
-    def get(self, request):
+class BlsCohortChartView(View):
+    model = MedianEarningsByBirthCohort
 
-        data = self.model.objects.values('demographic_age', 'starting_value_constant_dollars', 'ending_value_constant_dollars', 'percent_change_in_income')
-        data = [entry for entry in data]
+    def get(self, request: HttpRequest) -> JsonResponse:
+        """x = age groups; one dataset per birth decade, points carry the survey year."""
 
-        return JsonResponse(data, safe=False)
+        rows = list(self.model.objects.order_by('birth_decade', 'age_min').values())
+        labels = [g for _, g in sorted({(r['age_min'], r['age_group']) for r in rows})]
+        datasets = {}
+        for r in rows:
+            ds = datasets.setdefault(r['birth_decade'], {'label': f"Born {r['birth_decade']}s", 'data': []})
+            ds['data'].append({'x': r['age_group'], 'y': r['yearly_earnings_constant_dollars'], 'year': r['year']})
+
+        return JsonResponse({'labels': labels, 'datasets': list(datasets.values())})
 
 
 class TicTacToeView(View):

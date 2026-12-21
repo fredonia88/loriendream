@@ -1,75 +1,62 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}
-{{ title }}
-{% endblock %}
+{% block title %}{{ title }}{% endblock %}
 
 {% block content %}
+<article class="prose bls">
+  <h1>American Age-Wealth Dilemma</h1>
+  <p>
+    Do younger generations earn less than their parents did at the same age? This page follows
+    each birth decade through its working life using median earnings of full-time workers from the
+    Bureau of Labor Statistics. Python loads the raw BLS and CPI data into Postgres, and dbt
+    transforms it into the tables behind these charts. All figures are in constant 2025 dollars.
+  </p>
 
-    <div class="row fixed">
-        <div class="col-12">
-            <p>
-                This case study illustrates some of the economic disparities younger generations of Americans contend with.
-                The data has been extracted from the Bureau of Labor Statistics API using Python, transformed with Polars 
-                and loaded into a Postgres database. 
-            </p>
-        </div>
-    </div>
+  <h2>Earnings by birth decade</h2>
+  <p>
+    Each line is a birth decade. Each point is that decade's median annual earnings when it was in
+    that age group. For example, people aged 25 to 34 in 1994 were all born in the 1960s.
+    Hover a point to see the year.
+  </p>
+</article>
 
-    <div class="row fixed">
-        <div class="col-12">
-            <p>
-                Real income has increased modestly over time, but has this increase been evenly distributed across age groups?
-                <br><br>
-                You would expect older generations to earn more -- they're more experienced workers, social security kicks in as early as 62, 
-                investment strategies lean more towards income vs growth, etc. You might also expect the percent change in income 
-                to be more or less the same across age groups. 
-                <br><br>
-                The charts below represent 
-                the overall percent change in median US income by age group from 1979 to 2025, and median US income by age group by year.
-                To remove the effect of inflation, figures shown are in real terms (constant 2025 USD):
-            </p>
-        </div>
-    </div>
+<div class="chart-box"><canvas id="blsCohortChart"></canvas></div>
 
-    <div class="row fixed">
-        <div id="chartContainer" class="col-12">
-            <table>
-                <thead>
-                <tr>
-                    <th id="medianIncomePercentChangeChart">Demographic Age</th>
-                    <th id="medianIncomePercentChangeChart">Percent Change <br>in Median Income<br>from 1979 to 2025</th>
-                </tr>
-                </thead>
-                <tbody>
-                {% for row in data %}
-                    <tr>
-                    <td id="medianIncomePercentChangeChart">{{ row.demographic_age }}</td>
-                    <td id="medianIncomePercentChangeChart">{{ row.percent_change_in_income }}%</td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+<details class="data-table">
+  <summary>Show as table</summary>
+  <table>
+    <thead><tr><th>Born</th>{% for g in cohort_groups %}<th>{{ g }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for decade, cells in cohort_rows %}
+        <tr><th>{{ decade }}s</th>{% for c in cells %}<td>{% if c %}${{ c.0|floatformat:"0g" }} <span class="muted">({{ c.1 }})</span>{% else %}&ndash;{% endif %}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</details>
 
-    <div class="row fixed">
-        <div id="graphContainer" class="col-12"> 
-            <canvas id="blsMedianIncomeChart" width="1100" height="800"></canvas>            
-        </div>
-    </div>
+<article class="prose bls">
+  <p>
+    From age 25 on, the most recent birth decade earns the most at every age: 25 to 34 year-olds born
+    in the 1990s earn about $58.8k, against $51.7k for those born in the 1950s. Progress isn't steady,
+    though. People born in the 1960s and 1980s earned less at 25 to 34 than the decade before them.
+    The youngest workers waited longest: earnings for 16 to 24 year-olds stayed between about $32k and
+    $36k from 1980 to 2014, and only recently climbed, to about $40k in 2025.
+  </p>
 
-    <div class="row fixed">
-        <div class="col-12">
-            <p>
-                Younger incomes (ages 16 to 44) have grown at a rate that is approximately a third of older age groups (45+), causing actual incomes 
-                for older generations to exceed their younger peers (65 and over surpassed the 25 to 34 group in 2009).
-            </p>
-        </div>
-    </div>
+  <h2>Earnings by age group, 1979 to 2025</h2>
+</article>
 
-    <script src="{% static 'js/bls.js' %}"></script>
+<div class="chart-box tall"><canvas id="blsMedianIncomeChart"></canvas></div>
 
+<article class="prose bls">
+  <p class="muted note">
+    Data: BLS median usual weekly earnings of full-time wage and salary workers (annual averages, × 52),
+    adjusted with the R-CPI-U-RS. It excludes part-time, self-employed and non-working people. Birth-decade
+    lines are synthetic cohorts: each point comes from a different year's survey, not the same people over time.
+    The open-ended 65+ group is left out of the cohort chart.
+  </p>
+</article>
 
+<script src="{% static 'js/bls.js' %}"></script>
 {% endblock %}

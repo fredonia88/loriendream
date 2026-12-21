@@ -7,7 +7,7 @@ from django.core import mail
 from django.test import Client
 from pytest_django.fixtures import Settings
 from web.blog import Post
-from web.models import MedianIncomeByAgeConstantDollars, MedianIncomePercentChangeByAgeConstantDollars, TicTacToeResult
+from web.models import MedianEarningsByAge, MedianEarningsByBirthCohort, TicTacToeResult
 
 pytestmark = pytest.mark.django_db
 
@@ -30,16 +30,20 @@ def test_blog_post(client: Client) -> None:
 
 
 def test_bls_endpoints(client: Client) -> None:
-    for year, income in [(1979, 30000.0), (2025, 33000.0)]:
-        MedianIncomeByAgeConstantDollars.objects.create(year=year, demographic_age='16 to 24 years', yearly_value_constant_dollars=income)
-    MedianIncomePercentChangeByAgeConstantDollars.objects.create(
-        demographic_age='16 to 24 years', starting_value_constant_dollars=30000.0,
-        ending_value_constant_dollars=33000.0, percent_change_in_income=10.0)
+    for i, (year, earnings) in enumerate([(1979, 30000.0), (2025, 33000.0)], 1):
+        MedianEarningsByAge.objects.create(id=i, year=year, age_group='16 to 24', age_min=16, age_max=24,
+                                           yearly_earnings_constant_dollars=earnings, constant_dollars_year=2025)
+    for i, (decade, group, age_min, year) in enumerate([(1960, '25 to 34', 25, 1994), (1960, '16 to 24', 16, 1984)], 1):
+        MedianEarningsByBirthCohort.objects.create(id=i, birth_decade=decade, age_group=group, age_min=age_min, year=year,
+                                                   yearly_earnings_constant_dollars=1.0, constant_dollars_year=2025)
 
     chart = client.get('/bls/chart-data').json()
     assert chart[0]['label'] == '16 to 24'
     assert [p['x'] for p in chart[0]['data']] == ['1979', '2025']
-    assert client.get('/bls/median-income-percent-change').json()[0]['percent_change_in_income'] == 10.0
+
+    cohorts = client.get('/bls/cohort-data').json()
+    assert cohorts['labels'] == ['16 to 24', '25 to 34']
+    assert [p['year'] for p in cohorts['datasets'][0]['data']] == [1984, 1994]
 
 
 @patch('django_recaptcha.fields.ReCaptchaField.validate', return_value=None)

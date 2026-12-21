@@ -194,22 +194,14 @@ table.center { border-collapse: collapse; margin: 0 auto; }
 
 /* ----- BLS ----- */
 
-#chartContainer { display: flex; justify-content: center; margin-bottom: 20px; }
-
-#chartContainer table {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    border-collapse: separate;
-    overflow: hidden;
-}
-
-#chartContainer th { background: var(--accent-soft); font-weight: 600; }
-#chartContainer td { border-top: 1px solid var(--line); }
-
-#medianIncomePercentChangeChart { text-align: center; padding: 8px 30px; }
-
-#graphContainer { position: relative; height: 560px; }
+.chart-box { position: relative; height: 420px; margin: 8px 0 24px; }
+.chart-box.tall { height: 480px; }
+.bls .note { font-size: 14px; }
+.data-table { margin: -8px 0 24px; font-size: 14px; }
+.data-table summary { cursor: pointer; color: var(--accent); }
+.data-table table { margin-top: 8px; border-collapse: collapse; }
+.data-table th, .data-table td { border: 1px solid var(--line); padding: 4px 10px; text-align: right; }
+.data-table th { background: var(--accent-soft); }
 
 /* ----- Contact ----- */
 

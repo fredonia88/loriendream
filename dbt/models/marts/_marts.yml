@@ -1,0 +1,24 @@
+version: 2
+
+models:
+  - name: median_earnings_by_age
+    description: Served by /bls/chart-data.
+    columns:
+      - name: id
+        data_tests: [unique, not_null]
+      - name: yearly_earnings_constant_dollars
+        data_tests: [not_null]
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "age_group || '-' || year"
+
+  - name: median_earnings_by_birth_cohort
+    description: Served by /bls/cohort-data.
+    columns:
+      - name: id
+        data_tests: [unique, not_null]
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "birth_decade || '-' || age_group"

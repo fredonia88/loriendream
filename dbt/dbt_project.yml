@@ -1,0 +1,14 @@
+name: loriendream
+version: '1.0.0'
+profile: loriendream
+
+model-paths: [models]
+macro-paths: [macros]
+
+models:
+  loriendream:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table

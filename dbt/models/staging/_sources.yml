@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: public
+    description: Loaded by the Python ETL in loriendream/scripts.
+    tables:
+      - name: raw_bls_weekly_earnings
+        description: BLS median usual weekly earnings, full-time wage and salary workers, nominal $, annual averages.
+        columns:
+          - name: series_id
+            data_tests: [not_null]
+          - name: year
+            data_tests: [not_null]
+          - name: weekly_earnings
+            data_tests: [not_null]
+      - name: raw_cpi_index_by_year
+        description: R-CPI-U-RS annual average index (1977 = 100).
+        columns:
+          - name: year
+            data_tests: [not_null, unique]
+          - name: cpi_index_avg
+            data_tests: [not_null]

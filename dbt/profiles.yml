@@ -1,0 +1,14 @@
+# Uses the same POSTGRES_* vars as Django/ETL. Load them first: (set -a; source ../.env; set +a; dbt build)
+loriendream:
+  target: default
+  outputs:
+    default:
+      type: postgres
+      host: "{{ env_var('POSTGRES_SERVER') }}"
+      port: "{{ env_var('POSTGRES_PORT') | as_number }}"
+      user: "{{ env_var('POSTGRES_USER') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD') }}"
+      dbname: "{{ env_var('POSTGRES_DB') }}"
+      schema: public
+      sslmode: "{{ env_var('POSTGRES_SSLMODE', 'prefer') }}"
+      threads: 4
