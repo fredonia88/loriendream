@@ -32,6 +32,8 @@ docker compose up --build
 docker compose exec web python manage.py migrate
 docker compose exec web python scripts/cpi_index_by_year.py --write-db
 docker compose exec web python scripts/bls_weekly_earnings.py
+docker compose exec web python scripts/bls_cpi_series.py
+docker compose exec web python scripts/fred_series.py        # needs FRED_API_KEY
 (cd dbt && set -a && source ../.env && set +a && dbt build)   # needs the [dbt] extra in your venv
 ```
 
@@ -67,20 +69,29 @@ BLS data changes once a year. To update it:
 
 ```
 (set -a; source .env.prod; set +a
- cd loriendream && python scripts/cpi_index_by_year.py --write-db && python scripts/bls_weekly_earnings.py
+ cd loriendream && python scripts/cpi_index_by_year.py --write-db && python scripts/bls_weekly_earnings.py \
+   && python scripts/bls_cpi_series.py && python scripts/fred_series.py
  cd ../dbt && dbt build)
 ```
 
 ### Pipeline
 
-Python loads raw tables (`raw_cpi_index_by_year`, `raw_bls_weekly_earnings`, nominal $). dbt (`dbt/`, dbt Core v1, `pip install -e ".[dbt]"`) builds `staging.*` views and the `public` marts Django reads:
+Python loads raw tables (`raw_cpi_index_by_year`, `raw_bls_weekly_earnings`, `raw_bls_cpi_series`, `raw_fred_observations`; nominal). FRED needs `FRED_API_KEY` in `.env` / `.env.prod`. dbt (`dbt/`, dbt Core v1, `pip install -e ".[dbt]"`) builds `staging.*` views and the `public` marts Django reads:
 
 | Mart | Served by |
 |---|---|
 | `median_earnings_by_age` | `/bls/chart-data` |
 | `median_earnings_by_birth_cohort` | `/bls/cohort-data` |
+| `housing_affordability_by_birth_cohort` | `/bls/housing-data` |
+| `childcare_vs_earnings_by_year` | `/bls/childcare-data` |
 
 `dbt/profiles.yml` reads the same `POSTGRES_*` vars as Django. CI runs a raw → dbt → view test.
+
+Manual data (git- and docker-ignored, not redistributable):
+
+- **Freddie Mac Single-Family Loan-Level Dataset, sample files** (first-time buyer home prices, 1999+). Sign in to Clarity from [the dataset page](https://freddiemac.com/research/datasets/sf-loanlevel-dataset), download the sample zips, unzip into `loriendream/data/freddie_sample/`. Only `sample_orig_*.txt` is used. Column layout: `general_user_guide_*.pdf` in the same folder (layout changed in Release 47, July 2026).
+
+Deploy order: the BLS page reads dbt marts, so load raw data and run `dbt build` against prod before merging BLS changes.
 
 ## Deploy (Fly.io)
 

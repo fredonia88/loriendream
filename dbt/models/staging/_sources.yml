@@ -21,3 +21,22 @@ sources:
             data_tests: [not_null, unique]
           - name: cpi_index_avg
             data_tests: [not_null]
+      - name: raw_fred_observations
+        description: FRED series (MSPUS quarterly $, MORTGAGE30US weekly %).
+        columns:
+          - name: series_id
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ['MSPUS', 'MORTGAGE30US']
+          - name: date
+            data_tests: [not_null]
+          - name: value
+            data_tests: [not_null]
+      - name: raw_bls_cpi_series
+        description: BLS CPI-U component indexes, annual averages.
+        columns:
+          - name: year
+            data_tests: [not_null]
+          - name: index_value
+            data_tests: [not_null]

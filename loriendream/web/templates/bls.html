@@ -9,7 +9,7 @@
   <p>
     Do younger generations earn less than their parents did at the same age? This page follows
     each birth decade through its working life using median earnings of full-time workers from the
-    Bureau of Labor Statistics. Python loads the raw BLS and CPI data into Postgres, and dbt
+    Bureau of Labor Statistics. Python loads the raw BLS, CPI and FRED data into Postgres, and dbt
     transforms it into the tables behind these charts. All figures are in constant 2025 dollars.
   </p>
 
@@ -44,6 +44,47 @@
     $36k from 1980 to 2014, and only recently climbed, to about $40k in 2025.
   </p>
 
+  <h2>The cost of a first home</h2>
+  <p>
+    Earnings are only half the picture. This chart shows the yearly payment on a 30-year fixed mortgage
+    for the median new home (20% down) as a share of one median full-time earner's pay, when each birth
+    decade was 25 to 34.
+  </p>
+</article>
+
+<div class="chart-box short"><canvas id="blsHousingChart"></canvas></div>
+
+<details class="data-table">
+  <summary>Show as table</summary>
+  <table>
+    <thead><tr><th>Born</th><th>Year</th><th>Median home</th><th>Rate</th><th>Payment / yr</th><th>Earnings / yr</th><th>Share</th></tr></thead>
+    <tbody>
+      {% for h in housing %}
+        <tr><th>{{ h.birth_decade }}s</th><td>{{ h.year }}</td><td>${{ h.median_home_price|floatformat:"0g" }}</td><td>{{ h.mortgage_rate }}%</td>
+          <td>${{ h.annual_payment|floatformat:"0g" }}</td><td>${{ h.annual_earnings|floatformat:"0g" }}</td><td>{{ h.payment_share_pct }}%</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</details>
+
+<article class="prose bls">
+  <p>
+    People born in the 1990s spend about 45% of a median paycheck on that mortgage, more than any decade
+    since the 1950s, whose 14% mortgage rates in 1984 pushed it to 52%. Since 1984 the median new home's price
+    has risen about 5.2&times; while pay at 25 to 34 rose 3.3&times;; falling mortgage rates kept the 1970s and
+    1980s decades' payments lower.
+  </p>
+
+  <h2>Childcare</h2>
+  <p>
+    Childcare lands right when most people are trying to save. Since 1991, day care and preschool prices
+    have risen about 3.7&times;, against 2.75&times; for the pay of 25 to 34 year-olds and 2.3&times; for prices overall.
+  </p>
+</article>
+
+<div class="chart-box short"><canvas id="blsChildcareChart"></canvas></div>
+
+<article class="prose bls">
   <h2>Earnings by age group, 1979 to 2025</h2>
 </article>
 
@@ -54,7 +95,10 @@
     Data: BLS median usual weekly earnings of full-time wage and salary workers (annual averages, × 52),
     adjusted with the R-CPI-U-RS. It excludes part-time, self-employed and non-working people. Birth-decade
     lines are synthetic cohorts: each point comes from a different year's survey, not the same people over time.
-    The open-ended 65+ group is left out of the cohort chart.
+    The open-ended 65+ group is left out of the cohort chart. Home prices: Census/HUD median sales price of
+    new houses sold; mortgage rates: Freddie Mac 30-year fixed average (both via FRED, annual averages).
+    Childcare: BLS CPI day care and preschool. Housing and childcare figures are nominal ratios, so they
+    need no inflation adjustment.
   </p>
 </article>
 

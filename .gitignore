@@ -38,3 +38,6 @@ dbt/target/
 dbt/logs/
 dbt/dbt_packages/
 dbt/.user.yml
+
+# Freddie Mac SFLLD: no redistribution
+loriendream/data/freddie_sample/

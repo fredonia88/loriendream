@@ -196,6 +196,7 @@ table.center { border-collapse: collapse; margin: 0 auto; }
 
 .chart-box { position: relative; height: 420px; margin: 8px 0 24px; }
 .chart-box.tall { height: 480px; }
+.chart-box.short { height: 340px; }
 .bls .note { font-size: 14px; }
 .data-table { margin: -8px 0 24px; font-size: 14px; }
 .data-table summary { cursor: pointer; color: var(--accent); }

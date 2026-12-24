@@ -34,3 +34,32 @@ class MedianEarningsByBirthCohort(models.Model):
     class Meta:
         managed = False
         db_table = 'median_earnings_by_birth_cohort'
+
+class HousingAffordabilityByBirthCohort(models.Model):
+    """dbt mart: dbt/models/marts/housing_affordability_by_birth_cohort.sql"""
+
+    id = models.IntegerField(primary_key=True)
+    birth_decade = models.IntegerField()
+    year = models.IntegerField()
+    median_home_price = models.FloatField()
+    mortgage_rate = models.FloatField()
+    annual_payment = models.FloatField()
+    annual_earnings = models.FloatField()
+    payment_share_pct = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'housing_affordability_by_birth_cohort'
+
+class ChildcareVsEarningsByYear(models.Model):
+    """dbt mart: dbt/models/marts/childcare_vs_earnings_by_year.sql"""
+
+    id = models.IntegerField(primary_key=True)
+    year = models.IntegerField()
+    childcare_index = models.FloatField()
+    all_items_index = models.FloatField()
+    earnings_25_34_index = models.FloatField()
+
+    class Meta:
+        managed = False
+        db_table = 'childcare_vs_earnings_by_year'

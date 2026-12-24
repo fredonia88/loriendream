@@ -1,4 +1,5 @@
 import os
+from datetime import date
 import shutil
 import subprocess
 from pathlib import Path
@@ -39,6 +40,12 @@ def test_raw_to_dbt_to_views(client: Client) -> None:
         'weekly_earnings': [100.0, 200.0, 400.0] * 3,
     }), 'raw_bls_weekly_earnings')
     pg.write_df(pl.DataFrame({'year': years, 'cpi_index_avg': [100.0, 200.0, 400.0]}), 'raw_cpi_index_by_year')
+    pg.write_df(pl.DataFrame({'series_id': ['CUUR0000SEEB03'] * 3, 'year': years, 'index_value': [50.0, 100.0, 300.0]}), 'raw_bls_cpi_series')
+    pg.write_df(pl.DataFrame({
+        'series_id': ['MSPUS'] * 3 + ['MORTGAGE30US'] * 3,
+        'date': [date(y, 1, 1) for y in years] * 2,
+        'value': [100000.0, 150000.0, 200000.0, 6.0, 6.0, 6.0],
+    }), 'raw_fred_observations')
 
     s = connection.settings_dict
     env = {**os.environ, 'POSTGRES_SERVER': s['HOST'], 'POSTGRES_PORT': str(s['PORT']), 'POSTGRES_USER': s['USER'],
@@ -51,6 +58,14 @@ def test_raw_to_dbt_to_views(client: Client) -> None:
     assert [d['label'] for d in chart] == ['16 to 24', '25 to 34', '65+']
     assert {p['y'] for p in chart[0]['data']} == {400 * 52}
 
+    # childcare isn't in the 1991 base year here, so the mart is empty; housing: born 1960s at 25-34 in 1994
+    housing = client.get('/bls/housing-data').json()
+    assert [h['birth_decade'] for h in housing] == [1960, 1970]
+    loan, r = 150000 * 0.8, 0.06 / 12
+    assert housing[0]['annual_payment'] == round(12 * loan * r / (1 - (1 + r) ** -360))
+    assert housing[0]['payment_share_pct'] == round(100 * housing[0]['annual_payment'] / (200 * 52), 1)
+    assert client.get('/bls/childcare-data').json() == []
+
     # born 1960s: 16-24 in 1984, 25-34 in 1994; born 1970s: 16-24 in 1994, 25-34 in 2004
     cohorts = client.get('/bls/cohort-data').json()
     assert cohorts['labels'] == ['16 to 24', '25 to 34']
@@ -58,4 +73,4 @@ def test_raw_to_dbt_to_views(client: Client) -> None:
     assert [p['year'] for p in cohorts['datasets'][0]['data']] == [1984, 1994]
 
     with connection.cursor() as c:
-        c.execute('truncate median_earnings_by_age, median_earnings_by_birth_cohort')
+        c.execute('truncate median_earnings_by_age, median_earnings_by_birth_cohort, housing_affordability_by_birth_cohort, childcare_vs_earnings_by_year')

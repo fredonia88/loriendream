@@ -22,3 +22,22 @@ models:
       - unique:
           arguments:
             column_name: "birth_decade || '-' || age_group"
+
+  - name: housing_affordability_by_year
+    columns:
+      - name: year
+        data_tests: [unique, not_null]
+      - name: payment_share_pct
+        data_tests: [not_null]
+
+  - name: housing_affordability_by_birth_cohort
+    description: Served by /bls/housing-data.
+    columns:
+      - name: id
+        data_tests: [unique, not_null]
+
+  - name: childcare_vs_earnings_by_year
+    description: Served by /bls/childcare-data.
+    columns:
+      - name: id
+        data_tests: [unique, not_null]

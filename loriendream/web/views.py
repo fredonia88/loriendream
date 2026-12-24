@@ -2,7 +2,9 @@ import json
 from .models import (
     TicTacToeResult,
     MedianEarningsByAge,
-    MedianEarningsByBirthCohort
+    MedianEarningsByBirthCohort,
+    HousingAffordabilityByBirthCohort,
+    ChildcareVsEarningsByYear
 )
 from .forms import ContactForm
 from .tic_tac_toe import TicTacToe, MoveIsTaken
@@ -112,8 +114,9 @@ class BlsView(View):
 
     def get(self, request: HttpRequest) -> HttpResponse:
         groups, rows = cohort_pivot()
+        housing = HousingAffordabilityByBirthCohort.objects.order_by('birth_decade')
 
-        return render(request, self.template_name, {'title': 'Bls', 'cohort_groups': groups, 'cohort_rows': rows})
+        return render(request, self.template_name, {'title': 'Bls', 'cohort_groups': groups, 'cohort_rows': rows, 'housing': housing})
 
 
 class BlsChartView(View):
@@ -144,6 +147,20 @@ class BlsCohortChartView(View):
             ds['data'].append({'x': r['age_group'], 'y': r['yearly_earnings_constant_dollars'], 'year': r['year']})
 
         return JsonResponse({'labels': labels, 'datasets': list(datasets.values())})
+
+
+class BlsHousingChartView(View):
+
+    def get(self, request: HttpRequest) -> JsonResponse:
+
+        return JsonResponse(list(HousingAffordabilityByBirthCohort.objects.order_by('birth_decade').values()), safe=False)
+
+
+class BlsChildcareChartView(View):
+
+    def get(self, request: HttpRequest) -> JsonResponse:
+
+        return JsonResponse(list(ChildcareVsEarningsByYear.objects.order_by('year').values()), safe=False)
 
 
 class TicTacToeView(View):

@@ -10,7 +10,9 @@ from .views import (
     ErcotView,
     BlsView,
     BlsChartView,
-    BlsCohortChartView
+    BlsCohortChartView,
+    BlsHousingChartView,
+    BlsChildcareChartView
 )
 
 urlpatterns = [
@@ -25,4 +27,6 @@ urlpatterns = [
     path('bls/', BlsView.as_view(), name='bls'),
     path('bls/chart-data', BlsChartView.as_view(), name='bls_chart_data'),
     path('bls/cohort-data', BlsCohortChartView.as_view(), name='bls_cohort_data'),
+    path('bls/housing-data', BlsHousingChartView.as_view(), name='bls_housing_data'),
+    path('bls/childcare-data', BlsChildcareChartView.as_view(), name='bls_childcare_data'),
 ]

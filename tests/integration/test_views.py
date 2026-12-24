@@ -12,7 +12,7 @@ from web.models import MedianEarningsByAge, MedianEarningsByBirthCohort, TicTacT
 pytestmark = pytest.mark.django_db
 
 
-@pytest.mark.parametrize('path', ['/', '/about', '/contact', '/bls/', '/tictactoe/', '/blog/'])
+@pytest.mark.parametrize('path', ['/', '/about', '/contact', '/bls/', '/bls/housing-data', '/bls/childcare-data', '/tictactoe/', '/blog/'])
 def test_pages(client: Client, path: str) -> None:
     assert client.get(path).status_code == 200
 

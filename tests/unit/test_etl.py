@@ -4,6 +4,7 @@ from polars.testing import assert_frame_equal
 from ld.etl_postgres import Postgres
 from scripts import cpi_index_by_year as cpi
 from scripts import bls_weekly_earnings as bls
+from scripts import bls_cpi_series, fred_series
 
 
 def test_postgres_uri() -> None:
@@ -40,3 +41,14 @@ def test_parse_series() -> None:
                         {'year': '2024', 'period': 'Q01', 'value': '690', 'footnotes': [{}]}]}]
     df = bls.parse_series(series)[0]
     assert df.to_dicts() == [{'series_id': 'LEU0252886300', 'demographic_age': '16 to 24 years', 'year': 2024, 'weekly_earnings': 700.0}]
+
+
+def test_parse_cpi_series_keeps_annual_average() -> None:
+    series = [{'seriesID': 'CUUR0000SEEB03', 'data': [{'year': '2024', 'period': 'M13', 'value': '380.1'},
+                                                       {'year': '2024', 'period': 'M12', 'value': '385.0'}]}]
+    assert bls_cpi_series.parse_series(series).to_dicts() == [{'series_id': 'CUUR0000SEEB03', 'year': 2024, 'index_value': 380.1}]
+
+
+def test_parse_fred_drops_missing() -> None:
+    df = fred_series.parse_observations('MSPUS', [{'date': '2024-01-01', 'value': '420000'}, {'date': '2024-04-01', 'value': '.'}])
+    assert df.height == 1 and df['date'][0].isoformat() == '2024-01-01' and df['value'][0] == 420000.0
